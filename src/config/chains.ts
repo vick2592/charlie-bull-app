@@ -1,4 +1,3 @@
-import { getDefaultConfig } from "@rainbow-me/rainbowkit";
 import {
   arbitrum,
   avalanche,
@@ -11,6 +10,8 @@ import {
   type Chain,
 } from "viem/chains";
 import { defineChain } from "viem";
+import { createConfig, http, injected } from "wagmi";
+import { walletConnect } from "wagmi/connectors";
 
 export const hyperEvm = defineChain({
   id: 999,
@@ -59,12 +60,34 @@ export const axelarChainNames: Record<(typeof supportedChains)[number]["id"], st
   [hyperEvm.id]: "hyperliquid",
 };
 
-export const walletConnectProjectId =
-  process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "YOUR_PROJECT_ID";
+const configuredWalletConnectProjectId =
+  process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim();
 
-export const wagmiConfig = getDefaultConfig({
-  appName: "Charlie Bull",
-  projectId: walletConnectProjectId,
+export const walletConnectProjectId =
+  configuredWalletConnectProjectId || "YOUR_PROJECT_ID";
+
+const walletConnectProjectIdPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const wagmiConfig = createConfig({
+  connectors: [
+    injected(),
+    ...(configuredWalletConnectProjectId &&
+    walletConnectProjectIdPattern.test(configuredWalletConnectProjectId)
+      ? [walletConnect({ projectId: configuredWalletConnectProjectId })]
+      : []),
+  ],
   chains: supportedChains,
+  transports: {
+    [base.id]: http(),
+    [arbitrum.id]: http(),
+    [mainnet.id]: http(),
+    [polygon.id]: http(),
+    [optimism.id]: http(),
+    [bsc.id]: http(),
+    [avalanche.id]: http(),
+    [linea.id]: http(),
+    [hyperEvm.id]: http(),
+  },
   ssr: true,
 });

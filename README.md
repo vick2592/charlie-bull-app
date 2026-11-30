@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Charlie Bull ($CHAR)
 
-## Getting Started
+The Charlie Bull dApp is the multichain home for $CHAR bridging and liquidity.
+The Next.js App Router frontend is being prepared for `app.charliebull.art`.
+The current bridge view previews Axelar ITS routes; live gas estimation and
+contract writes are not enabled.
 
-First, run the development server:
+## Supported EVM chains
+
+Base is the default source network. All chain identifiers below are the
+configured Axelar chain names used by the route preview.
+
+| Network | Chain ID | Axelar chain name |
+| --- | ---: | --- |
+| Base (default) | 8453 | `base` |
+| Arbitrum | 42161 | `arbitrum` |
+| Ethereum | 1 | `ethereum` |
+| Polygon | 137 | `polygon` |
+| Optimism | 10 | `optimism` |
+| BNB Chain | 56 | `binance` |
+| Avalanche | 43114 | `avalanche` |
+| Linea | 59144 | `linea` |
+| HyperEVM | 999 | `hyperliquid` |
+
+HyperEVM uses `https://rpc.hyperliquid.xyz/evm` and `https://hyperevmscan.io`.
+
+Canonical $CHAR ERC-20 contract: `0x7F9532940e98eB7c2da6ba23c3f3D06315BfaAF1`
+(18 decimals).
+
+## Local development
+
+Requirements: Node.js and npm.
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` in `.env.local` to a Reown /
+WalletConnect project ID, then start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Other useful commands:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment
 
-## Learn More
+Import the repository into Vercel and use the Next.js framework preset with
+`npm run build` as the build command. Add
+`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` to the Vercel project's production
+environment variables, then assign `app.charliebull.art` as a custom domain
+and configure its DNS records as provided by Vercel. Redeploy after changing
+environment variables.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The fallback project ID keeps local builds possible before a real ID is
+configured; wallet connection should be configured with a valid project ID
+before production release.
