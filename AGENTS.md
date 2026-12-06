@@ -28,3 +28,55 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Project Architecture & Build Log (Checkpoints 1–3)
+
+### Project overview
+
+Charlie Bull is the `$CHAR` DeFi dApp at `app.charliebull.art`, with a multichain bridge preview and an upcoming liquidity view. Axelar ITS contract writes and gas estimation are not enabled yet; the bridge displays route information only.
+
+### Directory and file map
+
+- `src/config/chains.ts`: Supported viem chains, default Base chain, Axelar chain identifiers, and the explicit Wagmi configuration.
+- `src/config/token.ts`: Canonical `$CHAR` address, ERC-20 read/approval ABI, and placeholder ITS ABI.
+- `src/components/Providers.tsx`: Wagmi, TanStack Query, and RainbowKit providers.
+- `src/components/Navbar.tsx`: Shared navigation, wallet connect control, and link to `charliebull.art`.
+- `src/app/layout.tsx`: Root metadata, local font setup, favicon/manifest references, providers, and navbar.
+- `src/app/globals.css`: Tailwind CSS v4 import, brand theme tokens, global surfaces, gradients, and font utilities.
+- `src/app/page.tsx`: Bridge route selection, `$CHAR` balance, recipient input, network switching, and Axelar route preview.
+- `src/app/liquidity/page.tsx`: Preview of upcoming Base Aerodrome and Arbitrum Uniswap pools.
+- `public/`: Brand, token, chain, partner, and font assets used by the app.
+
+### Supported chains and Axelar identifiers
+
+Base (8453, `base`) is the default, followed by Arbitrum (42161, `arbitrum`), Ethereum (1, `ethereum`), Polygon (137, `polygon`), Optimism (10, `optimism`), BNB Chain (56, `binance`), Avalanche (43114, `avalanche`), Linea (59144, `linea`), and HyperEVM (999, `hyperliquid`). HyperEVM uses `https://rpc.hyperliquid.xyz/evm` and `https://hyperevmscan.io`.
+
+Canonical `$CHAR` ERC-20 address: `0x7F9532940e98eB7c2da6ba23c3f3D06315BfaAF1` (18 decimals).
+
+### Brand theme and assets
+
+Tailwind is v4; `src/app/globals.css` is the styling source of truth. It translates the imported Charlie Bull palette into CSS theme tokens: `--background: #071321`, `--surface: #0f1e33`, `--surface-raised: #162d4a`, `--surface-field: #0a1422`, `--brand-primary: #5a86c0`, `--brand-primary-deep: #1d3b5e`, `--brand-accent: #70d0dc`, `--brand-accent-soft: #caedf0`, and `--brand-secondary: #c1d4f0`. Geist is used for UI text, Popcat for display headings, and Cream Beige for accent copy. Local font files are loaded from `public/fonts/`.
+
+Brand and UI files in `public/`:
+
+- App/brand: `favicon.png`, `logo.svg`, `token-main.svg`, `manifest.json`.
+- Character art: `charlie-bull.png`, `charlie-fence.png`, `charlie-ouch.png`, `charlie-pant.gif`, `charlie-wag.gif`.
+- Chain / partner marks: `ArbLogo.png`, `AvaxLogo.png`, `AxelarLogo.png`, `BNBLogo.png`, `BaseLogo.png`, `BlastLogo.png`, `BlueSkyLogo.png`, `BlueXLogo.png`, `ByBitLogo.png`, `ETHLogo.png`, `HyperLiquidLogo.png`, `LineaLogo.png`, `MantleLogo.png`, `PolLogo.png`, `SquidLogo.png`, `TelegramLogo.png`.
+- Fonts: `Cream Beige.otf`, `GeistMonoVF.woff`, `GeistVF.woff`, `Popcat.otf`, `Sawer.otf`.
+- Remaining starter assets: `file.svg`, `globe.svg`, `window.svg`.
+
+The navbar uses `favicon.png` as the compact Charlie Bull mark; CHAR badges use `token-main.svg`.
+
+### Build constraints and checkpoint log
+
+- Checkpoint 1 installed wagmi, viem, RainbowKit, and TanStack Query, and added token/chain configuration.
+- Checkpoint 2 added providers and routes. Keep RainbowKit imports on its component entry point (`@rainbow-me/rainbowkit/components`) and keep the explicit Wagmi config in `src/config/chains.ts`: importing RainbowKit's root entry caused Turbopack to resolve optional Coinbase `x402` peers during Client Component SSR.
+- Keep WalletConnect conditional on a UUID-shaped `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`. The fallback allows builds without a project ID and avoids triggering Reown remote configuration with the placeholder.
+- Do not modify dependency manifests or run `npm audit fix` as part of routine app work unless specifically requested.
+- Checkpoint 3 applies the main-site palette and local fonts using Tailwind v4 CSS theme tokens. The imported Tailwind v3 config was removed: it referenced uninstalled DaisyUI and was included in TypeScript checks. Do not reintroduce Tailwind v3 directives or DaisyUI configuration into `src/app/globals.css`.
+
+### Checkpoint 4 roadmap
+
+- Add a `NEXT_PUBLIC_NETWORK_MODE` toggle for `testnet` versus `mainnet`.
+- Implement Axelar ITS `interchainTransfer` and gas-estimation hooks with the right network-mode configuration.
+- Add the Arbitrum Uniswap test-pool liquidity integration.

@@ -2,28 +2,55 @@
 
 :root {
   color-scheme: dark;
-  --background: #080b0c;
-  --foreground: #f5f6f2;
+  --background: #071321;
+  --foreground: #f9fbff;
+  --surface: #0f1e33;
+  --surface-raised: #162d4a;
+  --surface-field: #0a1422;
+  --brand-primary: #5a86c0;
+  --brand-primary-deep: #1d3b5e;
+  --brand-accent: #70d0dc;
+  --brand-accent-soft: #caedf0;
+  --brand-secondary: #c1d4f0;
+  --brand-border: rgba(193, 212, 240, 0.14);
+  --muted: #9fb3cd;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-field: var(--surface-field);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-deep: var(--brand-primary-deep);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-border: var(--brand-border);
+  --color-muted: var(--muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-brand: var(--font-popcat);
+  --font-accent: var(--font-creambeige);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  min-height: 100%;
+  min-height: 100dvh;
   background:
-    radial-gradient(ellipse at 50% 44%, rgba(86, 108, 61, 0.1), transparent 38%),
+    radial-gradient(ellipse at 50% 10%, rgba(90, 134, 192, 0.18), transparent 42%),
+    radial-gradient(ellipse at 12% 72%, rgba(112, 208, 220, 0.07), transparent 36%),
     var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
 }
 
 button,
@@ -38,7 +65,41 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
+.btn {
+  box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.32);
+}
+
+.btn.btn-ghost {
+  box-shadow: none;
+}
+
 ::selection {
-  background: rgba(217, 255, 112, 0.28);
+  background: rgba(112, 208, 220, 0.32);
   color: white;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 700ms ease-out both;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 8s linear infinite;
 }

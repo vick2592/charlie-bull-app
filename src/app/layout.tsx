@@ -1,33 +1,55 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "@rainbow-me/rainbowkit/styles.css";
 import { Navbar } from "@/src/components/Navbar";
 import { Providers } from "@/src/components/Providers";
 import "./globals.css";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../../public/fonts/GeistVF.woff",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  display: "swap",
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../../public/fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
+  weight: "100 900",
+});
+
+const popcat = localFont({
+  src: "../../public/fonts/Popcat.otf",
+  variable: "--font-popcat",
+  display: "swap",
+});
+
+const creamBeige = localFont({
+  src: "../../public/fonts/Cream Beige.otf",
+  variable: "--font-creambeige",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Charlie Bull ($CHAR) | Multichain Bridge & Liquidity",
   description:
     "The Charlie Bull multichain home for $CHAR bridging and liquidity.",
+  icons: {
+    icon: "/favicon.png",
+    apple: "/favicon.png",
+  },
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${geistMono.variable} ${popcat.variable} ${creamBeige.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#080b0c] font-sans text-white">
+      <body className="min-h-full bg-background font-sans text-foreground">
         <Providers>
           <Navbar />
           {children}
