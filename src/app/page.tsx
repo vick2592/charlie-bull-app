@@ -4,7 +4,7 @@ import { ConnectButton } from "@rainbow-me/rainbowkit/components";
 import Image from "next/image";
 import { formatUnits, isAddress } from "viem";
 import { useAccount, useReadContract, useSwitchChain } from "wagmi";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   axelarChainNames,
   defaultChain,
@@ -19,6 +19,127 @@ import {
   erc20Abi,
 } from "@/src/config/token";
 
+type SupportedChain = (typeof supportedChains)[number];
+
+function ChainIcon({ chain }: { chain: SupportedChain }) {
+  const [imageFailed, setImageFailed] = useState(!chain.icon);
+
+  if (!chain.icon || imageFailed) {
+    const monogram = chain.name.replace(/\s+/g, "").slice(0, 2).toUpperCase();
+
+    return (
+      <span
+        aria-hidden="true"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-primary-deep text-[8px] font-bold text-brand-accent-soft"
+      >
+        {monogram}
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={chain.icon}
+      alt=""
+      width={20}
+      height={20}
+      className="h-5 w-5 shrink-0 rounded-full object-contain"
+      onError={() => setImageFailed(true)}
+    />
+  );
+}
+
+function ChainSelect({
+  id,
+  label,
+  chain,
+  onChange,
+  widthClass,
+}: {
+  id: string;
+  label: string;
+  chain: SupportedChain;
+  onChange: (chainId: number) => void;
+  widthClass: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listboxId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className={`relative shrink-0 ${widthClass}`}>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        aria-label={`${label} chain`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        onClick={() => setOpen((isOpen) => !isOpen)}
+        className="flex h-11 w-full min-w-0 items-center gap-1.5 rounded-xl border border-brand-border bg-surface-field px-2 text-left text-sm font-medium text-foreground outline-none transition hover:border-brand-primary focus:border-brand-accent sm:gap-2 sm:px-3"
+      >
+        <ChainIcon key={chain.id} chain={chain} />
+        <span className="min-w-0 flex-1 truncate">{chain.name}</span>
+        <span aria-hidden="true" className="text-muted">⌄</span>
+      </button>
+      {open && (
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label={`${label} chain options`}
+          className="absolute left-0 top-full z-30 mt-2 max-h-60 w-max min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-brand-border bg-surface-field p-1 shadow-xl"
+        >
+          {supportedChains.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="option"
+              aria-selected={option.id === chain.id}
+              onClick={() => {
+                onChange(option.id);
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-foreground transition hover:bg-surface-raised focus:bg-surface-raised focus:outline-none"
+            >
+              <ChainIcon key={option.id} chain={option} />
+              <span className="whitespace-nowrap">{option.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function formatCharBalance(balance: bigint) {
   const [whole, fraction = ""] = formatUnits(balance, charTokenDecimals).split(".");
   const displayFraction = fraction.slice(0, 6).replace(/0+$/, "");
@@ -27,9 +148,15 @@ function formatCharBalance(balance: bigint) {
 
 function CharBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-accent/25 bg-brand-accent/[0.08] py-1 pl-1 pr-2.5 text-xs font-semibold text-brand-accent-soft">
-      <Image src="/token-main.svg" alt="" width={22} height={22} />
-      {charTokenSymbol}
+    <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-brand-accent/25 bg-brand-accent/[0.08] px-3 py-1.5 text-xs font-semibold text-brand-accent-soft">
+      <Image
+        src="/token-main.svg"
+        alt=""
+        width={20}
+        height={20}
+        className="h-5 w-5 shrink-0 rounded-full object-contain"
+      />
+      <span className="font-semibold">{charTokenSymbol}</span>
     </span>
   );
 }
@@ -46,9 +173,9 @@ export default function BridgePage() {
   const [recipient, setRecipient] = useState("");
 
   const sourceChain =
-    supportedChains.find((chain) => chain.id === sourceChainId) ?? defaultChain;
+    supportedChains.find((chain) => chain.id === sourceChainId) ?? supportedChains[0];
   const destinationChain =
-    supportedChains.find((chain) => chain.id === destinationChainId) ?? defaultChain;
+    supportedChains.find((chain) => chain.id === destinationChainId) ?? supportedChains[0];
 
   const {
     data: balance,
@@ -121,29 +248,16 @@ export default function BridgePage() {
         <div className="relative space-y-2.5">
           <div className="rounded-2xl border border-brand-border bg-surface-raised/80 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <label htmlFor="source-chain" className="text-xs text-muted">
-                From
-              </label>
-              <span className="text-[11px] text-muted">
-                Balance:{" "}
-                <span className="font-medium tabular-nums text-brand-secondary">
-                  {isConnected ? balanceText : "Connect wallet"} {isConnected && charTokenSymbol}
-                </span>
-              </span>
+              <span className="text-xs text-muted">From</span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <select
+              <ChainSelect
                 id="source-chain"
-                value={sourceChain.id}
-                onChange={(event) => onSourceChange(Number(event.target.value))}
-                className="h-11 max-w-[58%] cursor-pointer rounded-xl border border-brand-border bg-surface-field px-3 text-sm font-medium text-foreground outline-none transition hover:border-brand-primary focus:border-brand-accent"
-              >
-                {supportedChains.map((chain) => (
-                  <option key={chain.id} value={chain.id}>
-                    {chain.name}
-                  </option>
-                ))}
-              </select>
+                label="From"
+                chain={sourceChain}
+                onChange={onSourceChange}
+                widthClass="max-w-[31%] flex-1 sm:max-w-[58%]"
+              />
               <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
                 <input
                   aria-label="Transfer amount"
@@ -151,17 +265,23 @@ export default function BridgePage() {
                   placeholder="0.00"
                   value={amount}
                   onChange={(event) => setAmount(event.target.value)}
-                  className="min-w-0 w-full bg-transparent text-right text-2xl font-medium tracking-[-0.04em] text-foreground outline-none placeholder:text-muted/45"
+                  className="min-w-0 flex-1 bg-transparent text-right text-xl font-medium tracking-[-0.04em] text-foreground outline-none placeholder:text-muted/45 sm:text-2xl"
                 />
                 <CharBadge />
               </div>
             </div>
-            <div className="mt-3 flex justify-end">
+            <div className="mt-3 flex min-w-0 items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-[11px] text-muted">
+                Balance:{" "}
+                <span className="font-medium tabular-nums text-brand-secondary">
+                  {isConnected ? balanceText : "Connect wallet"} {isConnected && charTokenSymbol}
+                </span>
+              </span>
               <button
                 type="button"
                 onClick={() => balance !== undefined && setAmount(formatUnits(balance, charTokenDecimals))}
                 disabled={!isConnected || balance === undefined || balance === BigInt(0)}
-                className="text-[10px] font-bold tracking-[0.12em] text-brand-accent transition hover:text-foreground disabled:cursor-not-allowed disabled:text-muted/45"
+                className="shrink-0 text-[10px] font-bold tracking-[0.12em] text-brand-accent transition hover:text-foreground disabled:cursor-not-allowed disabled:text-muted/45"
               >
                 MAX
               </button>
@@ -182,24 +302,17 @@ export default function BridgePage() {
 
           <div className="rounded-2xl border border-brand-border bg-surface-raised/80 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <label htmlFor="destination-chain" className="text-xs text-muted">
-                To
-              </label>
+              <span className="text-xs text-muted">To</span>
               <span className="text-[11px] text-muted/80">Estimated arrival varies by network</span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <select
+              <ChainSelect
                 id="destination-chain"
-                value={destinationChain.id}
-                onChange={(event) => onDestinationChange(Number(event.target.value))}
-                className="h-11 max-w-[70%] cursor-pointer rounded-xl border border-brand-border bg-surface-field px-3 text-sm font-medium text-foreground outline-none transition hover:border-brand-primary focus:border-brand-accent"
-              >
-                {supportedChains.map((chain) => (
-                  <option key={chain.id} value={chain.id}>
-                    {chain.name}
-                  </option>
-                ))}
-              </select>
+                label="To"
+                chain={destinationChain}
+                onChange={onDestinationChange}
+                widthClass="max-w-[70%] flex-1"
+              />
               <CharBadge />
             </div>
           </div>

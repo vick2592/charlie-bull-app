@@ -42,28 +42,30 @@ export const hyperEvm = defineChain({
   },
 });
 
+type ChainWithIcon = Chain & { icon: string | null };
+
 export const mainnetChains = [
-  base,
-  arbitrum,
-  mainnet,
-  polygon,
-  optimism,
-  bsc,
-  avalanche,
-  linea,
-  hyperEvm,
-] as const satisfies readonly [Chain, ...Chain[]];
+  { ...base, icon: "/BaseLogo.png" },
+  { ...arbitrum, icon: "/ArbLogo.png" },
+  { ...mainnet, icon: "/ETHLogo.png" },
+  { ...polygon, icon: "/PolLogo.png" },
+  { ...optimism, icon: null },
+  { ...bsc, icon: "/BNBLogo.png" },
+  { ...avalanche, icon: "/AvaxLogo.png" },
+  { ...linea, icon: "/LineaLogo.png" },
+  { ...hyperEvm, icon: "/HyperLiquidLogo.png" },
+] as const satisfies readonly [ChainWithIcon, ...ChainWithIcon[]];
 
 export const testnetChains = [
-  sepolia,
-  arbitrumSepolia,
-  baseSepolia,
-  optimismSepolia,
-  polygonAmoy,
-  lineaSepolia,
-  avalancheFuji,
-  bscTestnet,
-] as const satisfies readonly [Chain, ...Chain[]];
+  { ...sepolia, icon: "/ETHLogo.png" },
+  { ...arbitrumSepolia, icon: "/ArbLogo.png" },
+  { ...baseSepolia, icon: "/BaseLogo.png" },
+  { ...optimismSepolia, icon: null },
+  { ...polygonAmoy, icon: "/PolLogo.png" },
+  { ...lineaSepolia, icon: "/LineaLogo.png" },
+  { ...avalancheFuji, icon: "/AvaxLogo.png" },
+  { ...bscTestnet, icon: "/BNBLogo.png" },
+] as const satisfies readonly [ChainWithIcon, ...ChainWithIcon[]];
 
 export const networkMode =
   process.env.NEXT_PUBLIC_NETWORK_MODE === "testnet" ? "testnet" : "mainnet";

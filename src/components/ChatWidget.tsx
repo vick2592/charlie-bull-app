@@ -10,7 +10,6 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Message = {
@@ -217,13 +216,13 @@ export function ChatWidget() {
         >
           <header className="flex shrink-0 items-center justify-between border-b border-brand-border bg-surface-raised px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <Image
-                src="/charlie-bull.png"
-                alt=""
-                width={40}
-                height={40}
-                className="size-10 rounded-full border border-brand-accent/30 object-cover"
-              />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-accent/30 p-1.5">
+                <img
+                  src="/charlie-bull.png"
+                  alt="Charlie Bull"
+                  className="max-h-full max-w-full w-auto h-auto object-contain"
+                />
+              </div>
               <div>
                 <h2 className="text-sm font-semibold text-foreground">Charlie Bull</h2>
                 <p className="text-[11px] text-muted">Your friendly $CHAR guide</p>

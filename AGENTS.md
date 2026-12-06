@@ -43,6 +43,7 @@ Charlie Bull is the `$CHAR` DeFi dApp at `app.charliebull.art`, with a multichai
 - `src/components/LoadingScreen.tsx`: Session-once branded loading overlay with image readiness and progress handling.
 - `src/components/ThemeSwitcher.tsx`: Persisted light/dark theme toggle and `charlie:themeChange` event.
 - `src/components/ChatWidget.tsx`: Floating Charlie AI chat, local conversation settings, and responsive panel.
+- `src/app/page.tsx`: The accessible `ChainSelect` controls render logos from each chain's `icon` path, with monogram fallback when no logo is available.
 - `src/app/api/chat/route.ts`: Server-side proxy to `CHARLIE_CHAT_API_URL` (defaults to `https://charliebull.art/api/chat`), normalizes successful replies, and returns explicit 502 errors for upstream failures.
 - `src/components/Navbar.tsx`: Shared navigation, wallet connect control, and link to `charliebull.art`.
 - `src/app/layout.tsx`: Root metadata, local font setup, favicon/manifest references, providers, and navbar.
@@ -66,6 +67,7 @@ Brand and UI files in `public/`:
 - App/brand: `favicon.png`, `logo.svg`, `token-main.svg`, `manifest.json`.
 - Character art: `charlie-bull.png`, `charlie-fence.png`, `charlie-ouch.png`, `charlie-pant.gif`, `charlie-wag.gif`.
 - Chain / partner marks: `ArbLogo.png`, `AvaxLogo.png`, `AxelarLogo.png`, `BNBLogo.png`, `BaseLogo.png`, `BlastLogo.png`, `BlueSkyLogo.png`, `BlueXLogo.png`, `ByBitLogo.png`, `ETHLogo.png`, `HyperLiquidLogo.png`, `LineaLogo.png`, `MantleLogo.png`, `PolLogo.png`, `SquidLogo.png`, `TelegramLogo.png`.
+- Existing chain logos use PNGs in `public/`; Optimism currently uses the monogram fallback because its logo asset is absent. Add future chain logos under `public/chains/` and use `/chains/<filename>` in the chain's `icon` property.
 - Fonts: `Cream Beige.otf`, `GeistMonoVF.woff`, `GeistVF.woff`, `Popcat.otf`, `Sawer.otf`.
 - Remaining starter assets: `file.svg`, `globe.svg`, `window.svg`.
 
