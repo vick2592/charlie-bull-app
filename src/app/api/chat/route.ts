@@ -23,6 +23,13 @@ function isChatRequest(value: unknown): value is ChatRequest {
   );
 }
 
+function unavailable(status: number | null) {
+  return Response.json(
+    { error: "Upstream chat service unavailable", status },
+    { status: 502 },
+  );
+}
+
 export async function POST(request: Request) {
   let payload: unknown;
   try {
@@ -38,40 +45,80 @@ export async function POST(request: Request) {
     );
   }
 
+  const chatPayload: ChatRequest = {
+    message: payload.message,
+    sessionId: payload.sessionId,
+    history: payload.history,
+  };
   const endpoint =
     process.env.CHARLIE_CHAT_API_URL || "https://charliebull.art/api/chat";
+
   let upstream: Response;
   try {
     upstream = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Origin: "https://charliebull.art",
+        Referer: "https://charliebull.art/",
+      },
+      body: JSON.stringify(chatPayload),
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),
     });
   } catch (error) {
-    console.error("Charlie chat upstream request failed.", error);
-    return Response.json({
-      reply:
-        "Ruff, I can’t reach my chat server right now. Please try again in a moment, or explore the bridge and liquidity pages while I get back online.",
-      fallback: true,
+    console.error("Upstream chat network error.", {
+      status: null,
+      body: error instanceof Error ? error.message : String(error),
     });
+    return unavailable(null);
   }
 
-  const responseBody = await upstream.text();
-  if (!upstream.ok) {
-    console.error("Charlie chat upstream returned a non-success status.", upstream.status);
-    return Response.json(
-      { error: "Charlie’s chat service is temporarily unavailable." },
-      { status: 502 },
-    );
+  let responseBody: string;
+  try {
+    responseBody = await upstream.text();
+  } catch (error) {
+    console.error("Could not read upstream chat response.", {
+      status: upstream.status,
+      body: error instanceof Error ? error.message : String(error),
+    });
+    return unavailable(upstream.status);
   }
 
-  return new Response(responseBody, {
-    status: upstream.status,
-    headers: {
-      "Content-Type": upstream.headers.get("content-type") ?? "application/json",
-      "Cache-Control": "no-store",
-    },
-  });
+  if (upstream.status !== 200) {
+    console.error("Upstream chat returned a non-200 response.", {
+      status: upstream.status,
+      body: responseBody,
+    });
+    return unavailable(upstream.status);
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(responseBody);
+  } catch (error) {
+    console.error("Upstream chat returned invalid JSON.", {
+      status: upstream.status,
+      body: responseBody,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return unavailable(upstream.status);
+  }
+
+  const responseData =
+    typeof data === "object" && data !== null
+      ? (data as Record<string, unknown>)
+      : undefined;
+  const message =
+    responseData?.message ?? responseData?.reply ?? responseData?.response;
+  if (typeof message !== "string") {
+    console.error("Upstream chat response did not contain a message.", {
+      status: upstream.status,
+      body: responseBody,
+    });
+    return unavailable(upstream.status);
+  }
+
+  return Response.json({ message }, { status: 200 });
 }

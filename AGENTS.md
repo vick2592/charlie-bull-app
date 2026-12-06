@@ -43,7 +43,7 @@ Charlie Bull is the `$CHAR` DeFi dApp at `app.charliebull.art`, with a multichai
 - `src/components/LoadingScreen.tsx`: Session-once branded loading overlay with image readiness and progress handling.
 - `src/components/ThemeSwitcher.tsx`: Persisted light/dark theme toggle and `charlie:themeChange` event.
 - `src/components/ChatWidget.tsx`: Floating Charlie AI chat, local conversation settings, and responsive panel.
-- `src/app/api/chat/route.ts`: Server-side proxy to the Charlie Bull chat service with a friendly network fallback.
+- `src/app/api/chat/route.ts`: Server-side proxy to `CHARLIE_CHAT_API_URL` (defaults to `https://charliebull.art/api/chat`), normalizes successful replies, and returns explicit 502 errors for upstream failures.
 - `src/components/Navbar.tsx`: Shared navigation, wallet connect control, and link to `charliebull.art`.
 - `src/app/layout.tsx`: Root metadata, local font setup, favicon/manifest references, providers, and navbar.
 - `src/app/globals.css`: Tailwind CSS v4 import, dark/light brand theme tokens, global surfaces, gradients, and font utilities.

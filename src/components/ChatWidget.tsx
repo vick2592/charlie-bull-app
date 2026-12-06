@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  Bot,
   Maximize2,
+  MessageCircle,
   Minimize2,
   Send,
   Settings,
@@ -48,6 +48,7 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const [persistence, setPersistence] = useState(true);
   const [sound, setSound] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -56,36 +57,40 @@ export function ChatWidget() {
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const storedTheme = localStorage.getItem("theme");
-    setTheme(storedTheme === "light" ? "light" : "dark");
-    setSound(localStorage.getItem("charlie-chat-sound") === "true");
-    setPersistence(localStorage.getItem("charlie-chat-persistence") !== "false");
-    const storedMessages = localStorage.getItem(STORAGE_KEY);
-    if (storedMessages) {
-      try {
-        const parsed: unknown = JSON.parse(storedMessages);
-        if (
-          Array.isArray(parsed) &&
-          parsed.every(
-            (message) =>
-              message &&
-              (message.role === "user" || message.role === "assistant") &&
-              typeof message.content === "string",
-          )
-        ) {
-          setMessages(parsed as Message[]);
+    const frame = window.requestAnimationFrame(() => {
+      const storedTheme = localStorage.getItem("theme");
+      setTheme(storedTheme === "light" ? "light" : "dark");
+      setSound(localStorage.getItem("charlie-chat-sound") === "true");
+      setPersistence(localStorage.getItem("charlie-chat-persistence") !== "false");
+      const storedMessages = localStorage.getItem(STORAGE_KEY);
+      if (storedMessages) {
+        try {
+          const parsed: unknown = JSON.parse(storedMessages);
+          if (
+            Array.isArray(parsed) &&
+            parsed.every(
+              (message) =>
+                message &&
+                (message.role === "user" || message.role === "assistant") &&
+                typeof message.content === "string",
+            )
+          ) {
+            setMessages(parsed as Message[]);
+          }
+        } catch {
+          localStorage.removeItem(STORAGE_KEY);
         }
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
       }
-    }
-
+    });
     const onThemeChange = (event: Event) => {
       const nextTheme = (event as CustomEvent<string>).detail;
       if (nextTheme === "dark" || nextTheme === "light") setTheme(nextTheme);
     };
     window.addEventListener("charlie:themeChange", onThemeChange);
-    return () => window.removeEventListener("charlie:themeChange", onThemeChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("charlie:themeChange", onThemeChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -129,6 +134,7 @@ export function ChatWidget() {
     setMessages(nextMessages);
     setInput("");
     setSending(true);
+    setSendError("");
 
     try {
       let sessionId = persistence ? localStorage.getItem(SESSION_KEY) : null;
@@ -142,41 +148,31 @@ export function ChatWidget() {
         body: JSON.stringify({ message: content, sessionId, history: messages }),
       });
       const data: unknown = await response.json();
+      const responseData =
+        typeof data === "object" && data !== null
+          ? (data as Record<string, unknown>)
+          : undefined;
       if (!response.ok) {
         const errorMessage =
-          typeof data === "object" &&
-          data !== null &&
-          "error" in data &&
-          typeof data.error === "string"
-            ? data.error
-            : "Charlie couldn't respond just now. Please try again.";
+          typeof responseData?.error === "string"
+            ? responseData.error
+            : `Chat service unavailable (HTTP ${response.status}).`;
         throw new Error(errorMessage);
       }
       const reply =
-        typeof data === "object" &&
-        data !== null &&
-        "reply" in data &&
-        typeof data.reply === "string"
-          ? data.reply
-          : typeof data === "object" &&
-              data !== null &&
-              "message" in data &&
-              typeof data.message === "string"
-            ? data.message
-            : "Ruff! I couldn't find a reply in that response. Please try again.";
+        responseData
+          ? [responseData.message, responseData.reply, responseData.response].find(
+              (value): value is string =>
+                typeof value === "string" && value.trim().length > 0,
+            )
+          : undefined;
+      if (!reply) throw new Error("Chat service returned an invalid response.");
       setMessages((current) => [...current, { role: "assistant", content: reply }]);
       if (sound) playChime();
     } catch (error) {
-      setMessages((current) => [
-        ...current,
-        {
-          role: "assistant",
-          content:
-            error instanceof Error
-              ? error.message
-              : "Charlie couldn't respond just now. Please try again.",
-        },
-      ]);
+      setSendError(
+        error instanceof Error ? error.message : "Unable to reach the chat service.",
+      );
     } finally {
       setSending(false);
     }
@@ -358,6 +354,14 @@ export function ChatWidget() {
                     Charlie is thinking...
                   </p>
                 )}
+                {sendError && (
+                  <p
+                    className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-xs leading-5 text-rose-500"
+                    role="alert"
+                  >
+                    {sendError}
+                  </p>
+                )}
               </div>
               <form
                 onSubmit={(event) => void sendMessage(event)}
@@ -389,7 +393,7 @@ export function ChatWidget() {
         onClick={() => setOpen((value) => !value)}
         className="fixed bottom-16 right-4 z-40 flex size-12 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent text-surface-field shadow-lg transition hover:-translate-y-0.5 hover:bg-brand-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent md:bottom-20"
       >
-        {open ? <X size={21} /> : <Bot size={22} />}
+        {open ? <X size={21} /> : <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />}
       </button>
     </>
   );
