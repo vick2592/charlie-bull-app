@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+/src/app/axelar-lab/
+/axelar-lab-notes.json
 
 # production
 /build

@@ -40,9 +40,13 @@ Charlie Bull is the `$CHAR` DeFi dApp at `app.charliebull.art`, with a multichai
 - `src/config/chains.ts`: Supported viem chains, default Base chain, Axelar chain identifiers, and the explicit Wagmi configuration.
 - `src/config/token.ts`: Canonical `$CHAR` address, ERC-20 read/approval ABI, and placeholder ITS ABI.
 - `src/components/Providers.tsx`: Wagmi, TanStack Query, and RainbowKit providers.
+- `src/components/LoadingScreen.tsx`: Session-once branded loading overlay with image readiness and progress handling.
+- `src/components/ThemeSwitcher.tsx`: Persisted light/dark theme toggle and `charlie:themeChange` event.
+- `src/components/ChatWidget.tsx`: Floating Charlie AI chat, local conversation settings, and responsive panel.
+- `src/app/api/chat/route.ts`: Server-side proxy to the Charlie Bull chat service with a friendly network fallback.
 - `src/components/Navbar.tsx`: Shared navigation, wallet connect control, and link to `charliebull.art`.
 - `src/app/layout.tsx`: Root metadata, local font setup, favicon/manifest references, providers, and navbar.
-- `src/app/globals.css`: Tailwind CSS v4 import, brand theme tokens, global surfaces, gradients, and font utilities.
+- `src/app/globals.css`: Tailwind CSS v4 import, dark/light brand theme tokens, global surfaces, gradients, and font utilities.
 - `src/app/page.tsx`: Bridge route selection, `$CHAR` balance, recipient input, network switching, and Axelar route preview.
 - `src/app/liquidity/page.tsx`: Preview of upcoming Base Aerodrome and Arbitrum Uniswap pools.
 - `public/`: Brand, token, chain, partner, and font assets used by the app.
@@ -65,7 +69,9 @@ Brand and UI files in `public/`:
 - Fonts: `Cream Beige.otf`, `GeistMonoVF.woff`, `GeistVF.woff`, `Popcat.otf`, `Sawer.otf`.
 - Remaining starter assets: `file.svg`, `globe.svg`, `window.svg`.
 
-The navbar uses `favicon.png` as the compact Charlie Bull mark; CHAR badges use `token-main.svg`.
+The navbar uses `logo.svg` beside the Cream Beige `CHARLIE` wordmark; CHAR badges use `token-main.svg`.
+
+The root `data-theme` attribute selects complete light/dark CSS variable palettes; Tailwind v4 utilities reference these CSS tokens so shared components follow the same theme. RainbowKit listens for `charlie:themeChange` and uses matching Charlie accent colors.
 
 ### Build constraints and checkpoint log
 
@@ -74,9 +80,5 @@ The navbar uses `favicon.png` as the compact Charlie Bull mark; CHAR badges use 
 - Keep WalletConnect conditional on a UUID-shaped `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`. The fallback allows builds without a project ID and avoids triggering Reown remote configuration with the placeholder.
 - Do not modify dependency manifests or run `npm audit fix` as part of routine app work unless specifically requested.
 - Checkpoint 3 applies the main-site palette and local fonts using Tailwind v4 CSS theme tokens. The imported Tailwind v3 config was removed: it referenced uninstalled DaisyUI and was included in TypeScript checks. Do not reintroduce Tailwind v3 directives or DaisyUI configuration into `src/app/globals.css`.
-
-### Checkpoint 4 roadmap
-
-- Add a `NEXT_PUBLIC_NETWORK_MODE` toggle for `testnet` versus `mainnet`.
-- Implement Axelar ITS `interchainTransfer` and gas-estimation hooks with the right network-mode configuration.
-- Add the Arbitrum Uniswap test-pool liquidity integration.
+- Checkpoint 4 adds the loading screen, persisted light/dark theme, chat UI/API proxy, and the optional testnet mode. `src/app/axelar-lab/` and `axelar-lab-notes.json` are gitignored intentionally; the Axelar Testnet Lab is local-only and guarded outside development/testnet mode.
+- `NEXT_PUBLIC_NETWORK_MODE` defaults to `mainnet`; set it to `testnet` to select the Axelar-compatible Sepolia networks and optionally configure `NEXT_PUBLIC_TESTNET_TOKEN_ADDRESS` and `NEXT_PUBLIC_TESTNET_TOKEN_ID`.

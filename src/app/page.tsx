@@ -8,9 +8,11 @@ import { useState } from "react";
 import {
   axelarChainNames,
   defaultChain,
+  networkMode,
   supportedChains,
 } from "@/src/config/chains";
 import {
+  activeTokenAddress,
   charTokenAddress,
   charTokenDecimals,
   charTokenSymbol,
@@ -53,12 +55,12 @@ export default function BridgePage() {
     isLoading: isBalanceLoading,
     isError: isBalanceError,
   } = useReadContract({
-    address: charTokenAddress,
+    address: activeTokenAddress ?? charTokenAddress,
     abi: erc20Abi,
     functionName: "balanceOf",
     args: address ? [address] : undefined,
     chainId: sourceChain.id,
-    query: { enabled: Boolean(address) },
+    query: { enabled: Boolean(address && activeTokenAddress) },
   });
 
   const onSourceChange = (nextId: number) => {
@@ -79,14 +81,16 @@ export default function BridgePage() {
   const isRecipientInvalid =
     useCustomRecipient && recipient.length > 0 && !isAddress(recipient);
   const canShowPreview = isConnected && !isWrongNetwork;
-  const balanceText =
-    balance !== undefined
-      ? formatCharBalance(balance)
-      : isBalanceLoading
-        ? "Loading"
-        : isBalanceError
-          ? "Unavailable"
-          : "0";
+  let balanceText = "0";
+  if (networkMode === "testnet" && !activeTokenAddress) {
+    balanceText = "Set test token";
+  } else if (balance !== undefined) {
+    balanceText = formatCharBalance(balance);
+  } else if (isBalanceLoading) {
+    balanceText = "Loading";
+  } else if (isBalanceError) {
+    balanceText = "Unavailable";
+  }
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-76px)] w-full max-w-7xl flex-col items-center px-4 pb-16 pt-12 sm:px-8 sm:pt-16">
@@ -290,7 +294,9 @@ export default function BridgePage() {
         )}
 
         <p className="mt-4 text-center text-[10px] leading-5 text-muted/80">
-          Cross-chain transfers will be enabled with Axelar ITS at $CHAR TGE.
+          {networkMode === "testnet"
+            ? "Testnet mode is for local testing only. Configure your test token before reading balances."
+            : "Cross-chain transfers will be enabled with Axelar ITS at $CHAR TGE."}
           <br />
           Always verify the destination network before bridging.
         </p>

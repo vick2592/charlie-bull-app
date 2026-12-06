@@ -14,21 +14,21 @@ export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-brand-border bg-[#071321]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-brand-border bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Charlie Bull home">
-          <span className="flex size-10 items-center justify-center overflow-hidden rounded-full border border-brand-accent/30 bg-surface-raised shadow-[0_0_22px_rgba(112,208,220,0.12)]">
+          <span className="flex size-10 items-center justify-center overflow-hidden">
             <Image
-              src="/favicon.png"
+              src="/logo.svg"
               alt=""
-              width={40}
-              height={40}
+              width={44}
+              height={44}
               priority
-              className="size-full object-cover"
+              className="size-full object-contain"
             />
           </span>
-          <span className="font-brand text-[16px] tracking-wide text-foreground">
-            Charlie Bull
+          <span className="font-accent text-[17px] tracking-[0.12em] text-foreground">
+            CHARLIE
           </span>
         </Link>
 

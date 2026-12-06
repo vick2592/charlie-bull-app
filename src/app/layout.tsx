@@ -3,6 +3,9 @@ import localFont from "next/font/local";
 import "@rainbow-me/rainbowkit/styles.css";
 import { Navbar } from "@/src/components/Navbar";
 import { Providers } from "@/src/components/Providers";
+import { ChatWidget } from "@/src/components/ChatWidget";
+import { LoadingScreen } from "@/src/components/LoadingScreen";
+import { ThemeSwitcher } from "@/src/components/ThemeSwitcher";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -46,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="dark"
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${popcat.variable} ${creamBeige.variable} h-full antialiased`}
     >
@@ -53,6 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <Navbar />
           {children}
+          <LoadingScreen />
+          <ChatWidget />
+          <ThemeSwitcher />
         </Providers>
       </body>
     </html>
