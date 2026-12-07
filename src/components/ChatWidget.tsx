@@ -390,7 +390,7 @@ export function ChatWidget() {
         type="button"
         aria-label={open ? "Close Charlie chat" : "Chat with Charlie"}
         onClick={() => setOpen((value) => !value)}
-        className="fixed bottom-16 right-4 z-40 flex size-12 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent text-surface-field shadow-lg transition hover:-translate-y-0.5 hover:bg-brand-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent md:bottom-20"
+        className="fixed bottom-[4.75rem] right-4 z-40 flex size-12 items-center justify-center rounded-full border border-brand-accent/40 bg-brand-accent text-surface-field shadow-lg transition hover:-translate-y-0.5 hover:bg-brand-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent md:bottom-20"
       >
         {open ? <X size={21} /> : <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />}
       </button>
