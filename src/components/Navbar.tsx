@@ -62,7 +62,7 @@ export function Navbar() {
             href="https://charliebull.art"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 text-xs text-muted transition hover:text-brand-accent lg:flex"
+            className="hidden items-center gap-1.5 text-xs text-muted transition hover:text-brand-accent sm:flex"
           >
             charliebull.art
             <span aria-hidden="true" className="text-[10px]">↗</span>
@@ -95,6 +95,16 @@ export function Navbar() {
             </Link>
           );
         })}
+        <a
+          href="https://charliebull.art"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Visit the official Charlie Bull site"
+          className="mr-2 flex h-9 items-center gap-1 rounded-full px-2 text-xs text-muted transition hover:text-brand-accent"
+        >
+          Official site
+          <span aria-hidden="true" className="text-[10px]">↗</span>
+        </a>
       </nav>
     </header>
   );
